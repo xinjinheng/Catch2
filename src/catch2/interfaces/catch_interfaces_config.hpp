@@ -37,10 +37,11 @@ namespace Catch {
         Never
     };
     enum class TestRunOrder {
-        Declared,
-        LexicographicallySorted,
-        Randomized
-    };
+    Declared,
+    LexicographicallySorted,
+    Randomized,
+    MachineLearningPrioritized
+};
     enum class ColourMode : std::uint8_t {
         //! Let Catch2 pick implementation based on platform detection
         PlatformDefault,
