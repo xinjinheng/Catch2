@@ -15,6 +15,8 @@
 #include <catch2/catch_test_spec.hpp>
 #include <catch2/internal/catch_move_and_forward.hpp>
 #include <catch2/internal/catch_test_case_info_hasher.hpp>
+#include <catch2/internal/catch_machine_learning.hpp>
+#include <fstream>
 
 #include <algorithm>
 #include <set>
@@ -99,9 +101,49 @@ namespace Catch {
 
             return randomized;
         }
+        case TestRunOrder::MachineLearningPrioritized: {
+            // 机器学习优先级排序的实现
+            static MachineLearningModelManager modelManager;
+            static TestDataCollector dataCollector;
+            
+            // 加载历史测试数据
+            std::ifstream testDataFile("test_data.json");
+            if (testDataFile.is_open()) {
+                dataCollector.loadTestData("test_data.json");
+                testDataFile.close();
+                
+                // 使用历史数据训练模型
+                modelManager.train(dataCollector.getTestData());
+            }
+            
+            // 为每个测试用例预测发现缺陷的概率
+            std::vector<std::pair<double, TestCaseHandle>> scoredTests;
+            scoredTests.reserve(unsortedTestCases.size());
+            
+            for (const auto& testCase : unsortedTestCases) {
+                double score = modelManager.predict(testCase.getTestCaseInfo());
+                scoredTests.emplace_back(score, testCase);
+            }
+            
+            // 按预测概率降序排序测试用例
+            std::sort(scoredTests.begin(), scoredTests.end(),
+                [](const std::pair<double, TestCaseHandle>& lhs, const std::pair<double, TestCaseHandle>& rhs) {
+                    return lhs.first > rhs.first;
+                });
+            
+            // 提取排序后的测试用例
+            std::vector<TestCaseHandle> sortedTests;
+            sortedTests.reserve(scoredTests.size());
+            
+            for (const auto& scoredTest : scoredTests) {
+                sortedTests.push_back(scoredTest.second);
+            }
+            
+            return sortedTests;
         }
-
-        CATCH_INTERNAL_ERROR("Unknown test order value!");
+        default:
+            CATCH_INTERNAL_ERROR("Unknown test order value!");
+        }
     }
 
     bool isThrowSafe( TestCaseHandle const& testCase, IConfig const& config ) {

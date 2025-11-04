@@ -223,6 +223,10 @@ namespace Catch {
 
         auto const& testInfo = testCase.getTestCaseInfo();
         m_reporter->testCaseStarting(testInfo);
+        
+        // 开始收集测试数据
+        m_dataCollector.startTestCase(testInfo);
+        
         testCase.prepareTestCase();
         m_activeTestCase = &testCase;
 
@@ -306,6 +310,13 @@ namespace Catch {
 
         m_activeTestCase = nullptr;
         m_testCaseTracker = nullptr;
+        
+        // 结束收集测试数据
+        bool passed = deltaTotals.testCases.passed > 0;
+        m_dataCollector.endTestCase(passed);
+        
+        // 保存测试数据到文件
+        m_dataCollector.saveTestData("test_data.json");
 
         return deltaTotals;
     }

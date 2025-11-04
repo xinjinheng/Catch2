@@ -65,8 +65,10 @@ namespace Catch {
                     config.runOrder = TestRunOrder::LexicographicallySorted;
                 else if( startsWith( "random", order ) )
                     config.runOrder = TestRunOrder::Randomized;
+                else if( startsWith( "machine-learning", order ) || startsWith( "ml", order ) )
+                    config.runOrder = TestRunOrder::MachineLearningPrioritized;
                 else
-                    return ParserResult::runtimeError( "Unrecognised ordering: '" + order + '\'' );
+                    return ParserResult::runtimeError( "Unrecognised ordering: '" + order + "'" );
                 return ParserResult::ok( ParseResultType::Matched );
             };
         auto const setRngSeed = [&]( std::string const& seed ) {

@@ -21,6 +21,7 @@
 #include <catch2/internal/catch_optional.hpp>
 #include <catch2/internal/catch_move_and_forward.hpp>
 #include <catch2/internal/catch_thread_support.hpp>
+#include <catch2/internal/catch_machine_learning.hpp>
 
 #include <string>
 
@@ -148,6 +149,7 @@ namespace Catch {
         std::vector<ITracker*> m_activeSections;
         TrackerContext m_trackerContext;
         Detail::unique_ptr<OutputRedirect> m_outputRedirect;
+        TestDataCollector m_dataCollector;
         FatalConditionHandler m_fatalConditionhandler;
         // Caches m_config->abortAfter() to avoid vptr calls/allow inlining
         size_t m_abortAfterXFailedAssertions;
